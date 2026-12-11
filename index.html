@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Demo ponto Sucuriú</title>
+<meta name="claude:search" content="Protótipo clicável de um sistema de controle de ponto para uma obra com 700 funcionários. Tem refeitório com horário de almoço por equipe, escalas dos supervisores, ocorrências com advertência, relatório da diretoria, totem facial e mapa de logística da obra, além de painel do RH com cartões, funil do efetivo, próximos avisos e insight da IA, além de inconsistências, fila de correções com aprovação em lote, avisos no WhatsApp do supervisor, horas extras, ranking, perguntas ao sistema, três telas do app do funcionário e totem. Visual suave em fundo cinza com cartões brancos arredondados, azul, coral e âmbar, com dados fictícios.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: produto de RH que um cliente vai avaliar numa reunião
+   IDEA o sistema de ponto da própria obra, com a marca Vila Coplan
+   PICTURE presença por equipe + queda das inconsistências no mês
+   COLOUR branco, grafite #333, azul Coplan #3098d8, coral #e8605a, âmbar #f0b44c
+   TYPE Montserrat (marca) + Work Sans
+   LAYOUT menu lateral + conteúdo; no celular, menu vira faixa rolável no topo */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12161b);--side:light-dark(#f4f7fa,#181d24);--card:light-dark(#ffffff,#1b2129);--ink:light-dark(#2e3338,#e9edf1);--mute:light-dark(#667079,#9aa5b0);--line:light-dark(#e3e8ed,#2b333d);--blue:#3098d8;--blueT:light-dark(#e6f2fb,#14283a);--coral:#e8605a;--coralT:light-dark(#fdecea,#3a1e1d);--amber:#f0b44c;--amberT:light-dark(#fdf4e2,#3a2e15);--green:#1aa864;--greenT:light-dark(#e4f6ed,#13301f);--wa:light-dark(#e9e2d8,#0d1418);--waOut:light-dark(#d8f8c4,#1f4a33);--waIn:light-dark(#ffffff,#202c33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.brand,.kpi b,.big{font-family:Montserrat,"Work Sans",sans-serif;letter-spacing:-.02em}
+h1{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 4px;font-weight:700}
+h2{font-size:18px;margin:0 0 12px;font-weight:700}
+h3{font-size:15px;margin:0 0 8px;font-weight:600}
+button{font:inherit;cursor:pointer}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100%}
+aside{background:var(--side);border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.logo{display:block;width:170px;margin:0 6px 4px}
+.spe{font:600 10px Montserrat,sans-serif;color:var(--mute);margin:0 8px 18px}
+nav a{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:500;font-size:14px}
+nav a:hover{background:var(--blueT)}
+nav a.on{background:var(--blue);color:#fff}
+nav .n{margin-left:auto;font-size:12px;background:var(--coral);color:#fff;border-radius:10px;padding:0 7px}
+nav .sec{font:600 12px Montserrat,sans-serif;color:var(--mute);margin:16px 10px 6px}
+main{padding:0 max(3vw,16px,env(safe-area-inset-right,0px)) 40px max(3vw,16px)}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line);margin-bottom:22px;position:sticky;top:0;background:var(--bg);z-index:5}
+.clock{font:700 22px Montserrat,sans-serif;font-variant-numeric:tabular-nums}
+.clock+small,.clock small{margin-left:10px;font:500 13px "Work Sans",sans-serif;color:var(--mute);margin-left:8px}
+.sample{font-size:13px;color:var(--mute)}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:9px 14px;font-weight:600;min-height:40px}
+.btn.p{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.c{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:hover:not(:disabled){filter:brightness(.95)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin:18px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi span{display:block;color:var(--mute);font-size:13px}
+.kpi b{display:block;font-size:30px;font-weight:700;line-height:1.15;white-space:nowrap}
+.kpi i{font-style:normal;font-size:13px;font-weight:600}
+.up{color:var(--green)}.dn{color:var(--coral)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.rowb{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.4em 3em;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+.track{height:14px;background:var(--line);border-radius:7px;overflow:hidden;display:flex}
+.track i{display:block;height:100%}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig{position:relative;height:250px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:12px "Work Sans",sans-serif;fill:var(--mute)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;border-bottom:1px solid var(--line);padding:8px 8px}
+td{border-bottom:1px solid var(--line);padding:9px 8px;vertical-align:middle}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--blueT)}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.t-c{background:var(--coralT);color:var(--coral)}.t-a{background:var(--amberT);color:light-dark(#a06a00,var(--amber))}.t-g{background:var(--greenT);color:var(--green)}.t-b{background:var(--blueT);color:var(--blue)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:5px 12px;font-size:13px;color:var(--ink)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list>div{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.list>div:last-child{border:0}
+.dot{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:none}
+.phone{width:330px;max-width:100%;height:620px;border-radius:38px;border:10px solid #1d2126;background:var(--wa);margin:0 auto;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.15)}
+.phone .bar{background:#075e54;color:#fff;padding:12px 14px;display:flex;gap:10px;align-items:center}
+.phone .bar b{font-size:15px}.phone .bar small{display:block;opacity:.8;font-size:12px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--blue);display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex:none}
+.msgs{flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:7px}
+.m{max-width:85%;padding:7px 10px 4px;border-radius:9px;font-size:14px;line-height:1.4;background:var(--waIn);box-shadow:0 1px 1px rgba(0,0,0,.08);animation:pop .3s ease}
+.m.out{align-self:flex-end;background:var(--waOut)}
+.m time{display:block;text-align:right;font-size:11px;color:var(--mute)}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.m{animation:none}}
+.compose{display:flex;gap:6px;padding:8px;background:var(--side)}
+.compose input{flex:1;border:0;border-radius:20px;padding:9px 14px;font:16px "Work Sans",sans-serif;background:var(--card);color:var(--ink)}
+.app2{background:var(--card);flex:1;display:flex;flex-direction:column;padding:18px 16px;gap:12px;overflow-y:auto}
+.bigbtn{width:170px;height:170px;border-radius:50%;border:0;background:var(--blue);color:#fff;font:700 20px Montserrat,sans-serif;margin:8px auto;box-shadow:0 0 0 10px var(--blueT)}
+.bigbtn.ok{background:var(--green);box-shadow:0 0 0 10px var(--greenT)}
+.tablet{max-width:620px;border:12px solid #1d2126;border-radius:26px;background:var(--card);padding:24px;margin:0 auto}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:14px auto}
+.keys button{height:58px;border-radius:12px;border:1px solid var(--line);background:var(--side);color:var(--ink);font:700 22px Montserrat,sans-serif}
+.disp{font:700 34px Montserrat,sans-serif;text-align:center;letter-spacing:.15em;border-bottom:2px solid var(--blue);max-width:300px;margin:0 auto;min-height:48px}
+.ask{display:flex;gap:8px;margin:12px 0}
+.ask input{flex:1;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:16px "Work Sans",sans-serif;background:var(--card);color:var(--ink)}
+.answer{background:var(--blueT);border-radius:12px;padding:14px 16px;font-size:15px}
+.big{font-size:clamp(34px,5vw,52px);font-weight:800;line-height:1}
+.toast{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;max-width:340px;font-size:14px;z-index:20;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.sel{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+select{font:16px "Work Sans",sans-serif;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 6px}.logo{width:130px}.spe{margin-bottom:8px}nav{display:flex;overflow-x:auto;gap:4px;padding-bottom:6px}nav a{white-space:nowrap}nav .sec{display:none}.rowb{grid-template-columns:6.5em minmax(0,1fr) 3em 2.6em;font-size:13px}.top{position:static}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+/* Estilo escolhido (referência Folkd): fundo cinza, canvas branco arredondado, menu em pílulas, cartões suaves */
+:root{--bg:light-dark(#eef0f3,#0e1216);--card:light-dark(#ffffff,#171c22);--line:light-dark(#e7eaee,#262d36);--soft:light-dark(#f6f7f9,#1d232a)}
+aside{background:transparent;border-right:0;padding:18px 12px 18px 16px}
+.who{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 11px;margin:6px 0 14px;box-shadow:0 1px 2px rgba(20,30,40,.05)}
+.who b{display:block;font-size:14px}.who small{display:block;font-size:12px;color:var(--mute)}
+nav a{border-radius:999px;padding:7px 12px;color:light-dark(#4a535c,#b8c1ca);margin:1px 0}
+nav a svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav a:hover{background:color-mix(in srgb,var(--card) 70%,transparent)}
+nav a.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(20,30,40,.08),0 0 0 1px var(--line)}
+nav .n{background:var(--amber);color:#fff;border-radius:999px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 6px;font-size:11px;font-weight:700}
+nav .sec{font:600 11px "Work Sans",sans-serif;margin:14px 12px 4px}
+.todo{margin-top:18px}.todo h4{font:600 12px "Work Sans",sans-serif;color:var(--mute);margin:0 12px 6px}
+.todo a{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin:5px 0;font-size:13px;color:var(--ink);text-decoration:none}
+.todo a i{width:15px;height:15px;border:1.5px solid var(--line);border-radius:4px;flex:none}
+.todo a.ok i{background:var(--amber);border-color:var(--amber)}.todo a.ok span{text-decoration:line-through;color:var(--mute)}
+main{background:var(--card);border:1px solid var(--line);border-radius:22px;margin:12px 12px 12px 0;padding:0 clamp(16px,2.4vw,28px) 32px;box-shadow:0 2px 10px rgba(20,30,40,.04)}
+.top{background:var(--card);border-radius:22px 22px 0 0;margin:0 calc(-1*clamp(16px,2.4vw,28px)) 20px;padding:12px clamp(16px,2.4vw,28px)}
+.crumb{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--mute);flex-wrap:wrap}.crumb b{color:var(--ink);font-weight:600}
+.search{display:flex;align-items:center;gap:8px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:0 8px 0 12px;min-height:40px}
+.search input{border:0;background:transparent;font:16px "Work Sans",sans-serif;color:var(--ink);width:12em;outline:0}
+kbd{font:600 11px "Work Sans",sans-serif;border:1px solid var(--line);background:var(--card);border-radius:6px;padding:2px 6px;color:var(--mute);white-space:nowrap}
+.tright{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.clock{font-size:18px}
+.panel,.kpi{border-radius:16px}
+.panel h2{display:flex;align-items:center;gap:8px;font:600 15px "Work Sans",sans-serif;letter-spacing:0}
+.btn{border-radius:10px}
+.tag{border-radius:999px;padding:2px 10px 2px 8px;font-weight:500}
+.tag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px}
+th{font-weight:500}
+.pp{display:flex;gap:10px;align-items:center}.pp b{font-weight:600}
+.ava{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 12px Montserrat,sans-serif;flex:none}
+.hd{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+.datechip{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:13px;white-space:nowrap}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.kx{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}
+.kx b{font-size:34px;margin:4px 0 6px}.kx b small{font:500 14px "Work Sans",sans-serif;color:var(--mute);margin-left:6px}
+.pill{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600;margin-right:6px}
+.pill.g{background:var(--greenT);color:var(--green)}.pill.r{background:var(--coralT);color:var(--coral)}
+.mini{display:flex;gap:4px;align-items:flex-end;height:54px}.mini i{width:8px;border-radius:4px;background:color-mix(in srgb,var(--amber) 28%,var(--card))}.mini i:last-child{background:var(--amber)}
+.donut{display:flex;gap:16px;align-items:center;margin-top:6px}
+.lg{display:grid;gap:7px;font-size:13px}.lg span{display:flex;gap:7px;align-items:center}.lg i{width:8px;height:8px;border-radius:50%;flex:none}
+.fun{display:flex;gap:8px;align-items:flex-end;height:170px;margin-top:8px}
+.fun>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:6px;text-align:center}
+.fun .bar{border-radius:12px 12px 6px 6px;color:#fff;font:700 12px Montserrat,sans-serif;padding-top:7px}
+.fun small{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sched>div{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;font-size:14px}
+.sched>div:first-child{background:var(--amberT)}
+.sched time{font:600 14px Montserrat,sans-serif;border-right:1px solid var(--line);padding-right:8px}
+.st{font:500 12px "Work Sans",sans-serif;border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap;color:var(--mute)}
+.st.on{color:var(--green);border-color:color-mix(in srgb,var(--green) 40%,var(--line))}
+.ai{background:radial-gradient(circle at 100% 115%,color-mix(in srgb,var(--amber) 55%,transparent),transparent 55%),radial-gradient(circle at 55% 135%,color-mix(in srgb,var(--coral) 35%,transparent),transparent 50%),var(--card);display:flex;flex-direction:column}
+.ai h2{color:light-dark(#c98a10,var(--amber))}
+.ai p{margin:auto 0 0;font-size:14px;line-height:1.5}
+.kpi .pill{display:inline-block}
+.capt{text-align:center;font-weight:600;margin:0 0 8px}
+.sug{font-size:13px;color:var(--mute)}.sug.auto{color:var(--blue);font-weight:600}
+.tlr{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.tl{position:relative;height:24px;background:var(--soft);border-radius:6px}
+.tl .w{position:absolute;top:3px;bottom:3px;background:var(--blueT);border:1px solid color-mix(in srgb,var(--blue) 55%,transparent);border-radius:5px}
+.tl .x{position:absolute;top:5px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--coral);border:2px solid var(--card)}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin:4px 0 0 calc(8.5em + 10px)}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;font-size:14px;line-height:1.6;box-shadow:0 6px 18px rgba(20,30,40,.06)}
+.doc h3{font:700 15px Montserrat,sans-serif;letter-spacing:.02em;text-align:center;margin-bottom:12px}
+.map{width:100%;height:auto;display:block}
+.cards4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.num-c{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--blueT);color:var(--blue);font:700 12px Montserrat,sans-serif;flex:none}
+.list .num-c{margin-top:-2px}
+.tot2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:center}
+.cam{aspect-ratio:3/4;border-radius:16px;background:linear-gradient(#262d35,#0f1317);position:relative;overflow:hidden;display:grid;place-items:center}
+.cam .scan{position:absolute;left:12%;right:12%;height:2px;background:var(--blue);box-shadow:0 0 12px var(--blue);animation:scan 2.4s ease-in-out infinite}
+@keyframes scan{0%,100%{top:22%}50%{top:76%}}
+@media(prefers-reduced-motion:reduce){.cam .scan{animation:none;top:50%}}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:900px){.cards4,.tot2,.two{grid-template-columns:minmax(0,1fr)}}
+/* App do funcionário (referência: Employee Experience App) */
+.feat{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.phones{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+.ph{width:290px;height:600px;border:9px solid #1d2126;border-radius:40px;background:var(--card);overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 14px 30px rgba(20,30,40,.14);flex:none}
+.sb{display:flex;justify-content:space-between;font:600 12px "Work Sans",sans-serif;padding:9px 20px 0}
+.phh{background:linear-gradient(160deg,#1c6aa6,var(--blue));color:#fff;padding:0 16px 36px}
+.phh small{opacity:.85;font-size:12px;display:block}
+.phh .ava{width:38px;height:38px}
+.sheet{background:var(--card);border-radius:22px 22px 0 0;margin-top:-22px;flex:1;padding:16px 14px 72px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;position:relative}
+.sheet h3{margin:0;font-size:14px}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:60px;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);align-items:center;text-align:center;font-size:10px;color:var(--mute);z-index:2}
+.tabs svg{width:19px;height:19px;display:block;margin:0 auto 2px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs .on{color:var(--blue);font-weight:600}
+.fab{width:50px;height:50px;border-radius:50%;background:var(--blue);display:grid;place-items:center;margin:-26px auto 0;box-shadow:0 0 0 5px var(--card),0 8px 16px color-mix(in srgb,var(--blue) 45%,transparent);border:0}
+.banner{background:linear-gradient(135deg,var(--blueT),color-mix(in srgb,var(--blue) 22%,var(--card)));border-radius:16px;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;font-size:12px}
+.banner b{font:700 16px Montserrat,sans-serif;display:block}
+.minibtn{white-space:nowrap;border:0;background:var(--blue);color:#fff;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:600;margin-top:8px;min-height:32px}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:11px}
+.cats i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;margin:0 auto 4px}
+.cats svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.act{display:flex;gap:8px;overflow-x:auto}.act>div{min-width:150px;background:var(--blueT);border-radius:12px;padding:10px 12px;font-size:12px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:10.5px;margin-top:12px}
+.week b{display:block;font:600 13px Montserrat,sans-serif;width:30px;height:30px;line-height:30px;border-radius:50%;margin:0 auto 2px}
+.week .on b{background:#fff;color:var(--blue)}
+.ring{width:196px;height:196px;margin:2px auto 0;border:0;background:none;position:relative;display:block;padding:0;color:var(--ink);flex:none}
+.ring svg{position:absolute;inset:0}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring b{font:800 36px Montserrat,sans-serif;letter-spacing:-.02em;line-height:1.1}
+.ring small{font:700 11px Montserrat,sans-serif;color:var(--blue);letter-spacing:.04em}
+.ring:disabled{cursor:default}
+.loc{text-align:center;font-size:12px;color:var(--mute);display:flex;gap:5px;justify-content:center;align-items:center}
+.st3{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;border:1px solid var(--line);border-radius:14px;padding:10px 4px;font-size:11px;color:var(--mute)}
+.st3 b{display:block;font:700 15px Montserrat,sans-serif;color:var(--ink)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tiles div{background:linear-gradient(160deg,#1c6aa6,var(--blue));color:#fff;border-radius:12px;padding:10px 12px;font-size:11px}
+.tiles b{display:block;font:700 19px Montserrat,sans-serif}
+.hist{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px}
+.hist .r{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hist small{color:var(--mute);display:block;font-size:10.5px}
+.hist b{font-weight:600}
+@media(max-width:1100px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){main{margin:0;border-radius:0;border-left:0;border-right:0}.top{border-radius:0}.g3{grid-template-columns:minmax(0,1fr)}.search input{width:8em}.todo,.who{display:none}}
+</style>
+
+<div class="app">
+<aside>
+  <svg class="logo" id="logo" viewBox="0 0 200 74" role="img" aria-label="Vila Coplan"></svg>
+  <div class="spe">Controle de ponto · Obra Sucuriú</div>
+  <div class="who"><span class="ava" style="background:var(--amberT);color:#b07400">AS</span><div><b>Ana Souza</b><small>Gerente de RH</small></div></div>
+  <nav id="nav"></nav>
+  <div class="todo" id="todo"></div>
+</aside>
+<main>
+  <div class="top">
+    <div class="crumb"><span>Obra Sucuriú</span><span>›</span><b id="crumb">Painel do RH</b><span class="sample">· demonstração com dados fictícios</span></div>
+    <div class="tright">
+      <form class="search" id="srch"><input id="sq" placeholder="Buscar funcionário" autocomplete="off" aria-label="Buscar funcionário"><kbd>Ctrl K</kbd></form>
+      <span class="clock" id="clock">06:50</span>
+      <button class="btn p" id="sim">▶ Simular dia</button>
+    </div>
+  </div>
+  <section id="view"></section>
+</main>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+// ---------- logo ----------
+const lg=document.getElementById('logo');
+let dots='';
+[['#3098d8',62],['#e8605a',104],['#f0b44c',146]].forEach(([c,x0])=>{[[2,0],[3,1],[4,2]].forEach(([n,r])=>{for(let i=0;i<n;i++){dots+=`<circle cx="${x0+i*9-(n-2)*4.5}" cy="${6+r*8}" r="3.1" fill="${c}"/>`}})});
+lg.innerHTML=dots+`<text x="0" y="60" style="font:700 33px Montserrat,sans-serif;fill:var(--ink);letter-spacing:-1px">vila coplan</text>`;
+
+// ---------- dados fictícios ----------
+let seed=20261210;const R=()=>(seed=seed*16807%2147483647)/2147483647;const pick=a=>a[Math.floor(R()*a.length)];
+const P=['João','José','Antônio','Francisco','Carlos','Paulo','Pedro','Lucas','Luiz','Marcos','Rafael','Daniel','Marcelo','Bruno','Eduardo','Felipe','Raimundo','Rodrigo','Manoel','Sebastião','Ana','Maria','Juliana','Fernanda','Patrícia','Aline','Sandra','Camila','Edson','Wesley','Gilmar','Valdir','Cleiton','Ronaldo','Adriano','Jeferson','Alex','Diego','Thiago','Leandro'];
+const S=['Silva','Santos','Oliveira','Souza','Rodrigues','Ferreira','Alves','Pereira','Lima','Gomes','Costa','Ribeiro','Martins','Carvalho','Almeida','Lopes','Soares','Fernandes','Vieira','Barbosa','Rocha','Dias','Nascimento','Andrade','Moreira','Nunes','Marques','Machado','Mendes','Freitas'];
+const EQ=['Fôrmas','Armação','Concretagem','Alvenaria','Elétrica','Hidráulica','Acabamento','Terraplenagem'];
+const FN={Fôrmas:'Carpinteiro',Armação:'Armador',Concretagem:'Pedreiro',Alvenaria:'Pedreiro',Elétrica:'Eletricista',Hidráulica:'Encanador',Acabamento:'Pintor',Terraplenagem:'Operador de máquina'};
+const SUP=Array.from({length:20},(_,i)=>({nome:pick(P.slice(0,20))+' '+pick(S),eq:EQ[i%8]}));
+const EMP=Array.from({length:700},(_,i)=>{const eq=EQ[Math.floor(R()*8)];const sups=SUP.filter(s=>s.eq===eq);return{id:10200+i,nome:pick(P)+' '+pick(S)+' '+pick(S),eq,fn:R()<.25?'Servente':FN[eq],sup:pick(sups).nome,he:Math.round(R()*R()*14*10)/10}});
+EMP[0].nome='João Pereira Lima';EMP[0].eq='Concretagem';EMP[0].fn='Pedreiro';EMP[0].sup=SUP.find(s=>s.eq==='Concretagem').nome;EMP[0].he=6.5;
+const JOAO=EMP[0],JSUP=JOAO.sup;
+const TIPOS=[['Batida faltando','t-c'],['Batida invertida','t-a'],['Batida duplicada','t-b'],['Intervalo menor que 1h','t-a'],['Hora extra sem autorização','t-c']];
+const hh=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+let INC=Array.from({length:34},(_,i)=>{const e=EMP[1+Math.floor(R()*699)];const t=pick(TIPOS);return{id:i,e,tipo:t[0],cls:t[1],hora:hh(400+Math.floor(R()*640)),dia:R()<.6?'Ontem':'Hoje',ok:false}});
+let FILA=Array.from({length:14},(_,i)=>{const e=EMP[1+Math.floor(R()*699)];const mot=pick(['Esqueceu de bater a saída','Relógio sem sinal na frente 3','Bateu duas vezes por engano','Saiu para consulta médica','Trabalhou no sábado na concretagem']);return{id:i,e,mot,pedido:hh(420+Math.floor(R()*600)),sel:false}});
+let HE=Array.from({length:9},(_,i)=>{const e=EMP[1+Math.floor(R()*699)];return{e,h:pick([1,1,1.5,2,2]),mot:pick(['Concretagem da laje','Descarga de aço','Chuva atrasou a frente','Fechamento da fôrma']),por:e.sup,hora:hh(900+Math.floor(R()*120)),proto:'HE-'+(1030+i)}});
+let LOG=[['17:42','Sistema','Fechamento do dia 09/12 gerado'],['17:15','Ana (RH)','Aprovou 6 correções em lote'],['16:58',SUP[3].nome,'Autorizou 1h extra para 2 funcionários pelo WhatsApp'],['07:05','Sistema','Aviso de início de turno enviado a 20 supervisores']];
+const presentes=EQ.map(eq=>{const tot=EMP.filter(e=>e.eq===eq).length;const falt=Math.round(tot*(.015+R()*.04));const atr=Math.round(tot*(.02+R()*.05));return{eq,tot,pres:tot-falt,falt,atr}});
+const TREND=Array.from({length:30},(_,d)=>{const base=d<12?5.2:Math.max(1.1,5.2-(d-11)*.45);return Math.round((base+(R()-.5)*.8)*10)/10});
+EMP[1].nome='Wesley Rocha Dias';EMP[1].eq='Concretagem';EMP[1].fn='Servente';EMP[1].sup=JSUP;const WES=EMP[1];
+const WIN={Fôrmas:[660,720],Armação:[675,735],Concretagem:[690,750],Alvenaria:[705,765],Elétrica:[720,780],Hidráulica:[720,780],Acabamento:[735,795],Terraplenagem:[750,810]};
+const REF=[];for(let i=0;i<23;i++){const e=EMP[2+Math.floor(R()*698)];const w=WIN[e.eq];const ent=w[0]-15-Math.floor(R()*40);const ps=ent+22+Math.floor(R()*25);const volta=ps+60+Math.floor(R()*8);REF.push({e,ent,ps,volta,real:volta-ent,reg:false})}REF.sort((a,b)=>a.ent-b.ent);
+const ESC=SUP.map((s,i)=>({...s,st:i%7===3?'Atrasada':i%5===1?'Pendente':'Enviada',quando:'qui, 09:'+String(5+i*2).padStart(2,'0'),cob:i%7===3?'Ontem 16:00':i%5===1?'Hoje 08:00':'—'}));
+const OCC=[];while(OCC.length<10){const e=EMP[2+Math.floor(R()*698)];if(!OCC.some(o=>o.e===e)){const je=Math.floor(R()*4),al=1+Math.floor(R()*3),bf=Math.floor(R()*3);OCC.push({e,je,al,bf,tot:je+al+bf})}}OCC[0].je+=2;OCC[0].tot+=2;OCC.sort((a,b)=>b.tot-a.tot);
+let WA2=[['in','Olá, Wesley! Aqui é o assistente de ponto da obra Sucuriú. Vou te avisar se faltar alguma batida sua.','06:30']],advSel=-1,faceN=0,totMsg='';
+const SUG={'Batida invertida':'Trocar entrada e saída','Batida duplicada':'Remover a batida repetida','Batida faltando':'Funcionário avisado no WhatsApp','Intervalo menor que 1h':'Registrar ocorrência','Hora extra sem autorização':'Pedir autorização ao supervisor'};
+const AUTO=t=>t==='Batida invertida'||t==='Batida duplicada';
+const extraH=Math.round(REF.reduce((a,r)=>a+r.real-60,0)*22/60);
+
+// ---------- estado e navegação ----------
+const V=[['painel','Painel do RH'],['inc','Batidas com problema'],['fila','Fila de correções'],['ref','Refeitório'],['ficha','Ficha do funcionário'],['wa','Avisos no WhatsApp'],['he','Horas extras'],['esc','Escalas'],['oc','Ocorrências'],['rank','Ranking semanal'],['ask','Pergunte ao sistema'],['aud','Auditoria'],['res','Resultados do mês'],['dir','Relatório da diretoria'],['|1','Opção 2: sistema próprio'],['appf','App do funcionário'],['totem','Totem facial'],['exp','Exportações'],['|2','Para a obra'],['log','Logística do ponto']];
+let cur='painel',ficha=JOAO,filtro='Todos',WA=[['in','Bom dia! Sou o assistente de ponto da obra Sucuriú. Vou te avisar aqui sobre a sua equipe.','06:30']],clockMin=410;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=t=>{const el=document.getElementById('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.k);toast.k=setTimeout(()=>el.hidden=true,3800)};
+const d=new Date();const hoje=d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
+const IC={painel:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',inc:'<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',fila:'<path d="M4 6h10M4 12h10M4 18h7M16 17l2 2 4-5"/>',ficha:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',wa:'<path d="M4 5h16v11H9l-5 4z"/>',he:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',rank:'<path d="M5 20V10M12 20V4M19 20v-7"/>',ask:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',aud:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',res:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',appf:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',totem:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 8h6M9 12h6"/>',exp:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',ref:'<path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M16 3c-2 1-3 4-3 7h3v11"/>',esc:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15h3"/>',oc:'<path d="M6 3h9l4 4v14H6z"/><path d="M12 10v4M12 17h.01"/>',dir:'<path d="M4 20V4h16v16z"/><path d="M8 16v-4M12 16V8M16 16v-6"/>',log:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>'};
+const AC=[['var(--blueT)','var(--blue)'],['var(--coralT)','var(--coral)'],['var(--amberT)','#b07400'],['var(--greenT)','var(--green)']];
+const ini=n=>n.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('');
+const avt=(e,sub)=>{const c=AC[e.id%4];return`<span class="pp"><span class="ava" style="background:${c[0]};color:${c[1]}">${esc(ini(e.nome))}</span><span><b>${esc(e.nome)}</b><br><span class="sample">${esc(sub)}</span></span></span>`};
+function nav(){const open=INC.filter(i=>!i.ok).length;document.getElementById('nav').innerHTML=V.map(([k,t])=>k[0]==='|'?`<div class="sec">${t}</div>`:`<a href="#${k}" class="${k===cur?'on':''}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${t}${k==='inc'?`<span class="n">${open}</span>`:k==='fila'&&FILA.length?`<span class="n">${FILA.length}</span>`:''}</a>`).join('');
+const heJ=HE.some(h=>h.e===JOAO);
+document.getElementById('todo').innerHTML='<h4>Tarefas de hoje</h4>'+[[!FILA.length,FILA.length?`Aprovar ${FILA.length} correções`:'Aprovar correções','fila'],[!ESC.some(s=>s.st!=='Enviada'&&s.cob!=='Agora'),`Cobrar escalas (${ESC.filter(s=>s.st!=='Enviada').length})`,'esc'],[open<20,`Resolver batidas com problema (${open})`,'inc'],[heJ,'Hora extra da Concretagem','he'],[false,'Fechar o dia às 17h','aud']].map(([ok,t,k])=>`<a href="#${k}" class="${ok?'ok':''}"><i></i><span>${t}</span></a>`).join('')}
+function go(k){cur=V.some(v=>v[0]===k)?k:'painel';document.getElementById('crumb').textContent=V.find(v=>v[0]===cur)[1];nav();render()}
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();document.getElementById('sq').focus()}});
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+
+// ---------- telas ----------
+const T={};const hm=m=>hh(m).replace(':','h').replace(/^0/,'');
+T.painel=()=>{const tp=presentes.reduce((a,b)=>a+b.pres,0),ta=presentes.reduce((a,b)=>a+b.atr,0),open=INC.filter(i=>!i.ok).length,heh=HE.reduce((a,b)=>a+b.h,0);
+const tf=700-tp,opn=INC.filter(i=>!i.ok),cc={};opn.forEach(i=>cc[i.e.eq]=(cc[i.e.eq]||0)+1);const topEq=Object.entries(cc).sort((a,b)=>b[1]-a[1])[0]||['nenhuma',0];
+const mini=a=>`<div class="mini">${a.map(v=>`<i style="height:${v}%"></i>`).join('')}</div>`;
+const fun=[['Efetivo',700,'var(--green)'],['Presentes',tp,'var(--blue)'],['No horário',tp-ta,'#5cb3e6'],['Atrasados',ta,'var(--amber)'],['Faltas',tf,'var(--coral)']];
+const don=[['Relógio Secullum',71,'var(--blue)'],['App do celular',21,'var(--amber)'],['Ajuste manual',8,'var(--coral)']];let acc=0;const C=2*Math.PI*40;
+const ring=don.map(([n,v,c])=>{const s=`<circle cx="55" cy="55" r="40" fill="none" stroke="${c}" stroke-width="12" stroke-dasharray="${v/100*C-3} ${C}" stroke-dashoffset="${-acc/100*C}" transform="rotate(-90 55 55)"/>`;acc+=v;return s}).join('');
+const heJ=HE.some(h=>h.e===JOAO);
+return`<div class="hd"><div><h1>Presença de hoje</h1><p class="sample" style="margin:0;font-size:14px">Hoje há ${open} batidas com problema, ${FILA.length} pedidos de correção esperando o RH e ${HE.length} horas extras autorizadas hoje (${heh.toLocaleString('pt-BR')} h).</p></div><span class="datechip"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>${hoje}</span></div>
+<div class="g3">
+<div class="kpi kx"><div><span>Presentes na obra</span><b>${tp}<small>de 700</small></b><span class="sample"><span class="pill g">↑ 1,2%</span>vs. ontem</span></div>${mini([62,70,58,74,80,72,88])}</div>
+<div class="kpi kx"><div><span>Batidas com problema</span><b>${open}<small>abertas</small></b><span class="sample"><span class="pill ${open>20?'r':'g'}">${open>20?'↑ 8%':'↓ 40%'}</span>vs. semana passada</span></div>${mini([40,55,48,62,58,66,open>20?78:30])}</div>
+<div class="kpi"><span>Onde o pessoal bate o ponto</span><div class="donut"><svg width="110" height="110" viewBox="0 0 110 110" style="flex:none">${ring}</svg><div class="lg">${don.map(([n,v,c])=>`<span><i style="background:${c}"></i>${n} · ${v}%</span>`).join('')}</div></div></div>
+</div>
+<div class="g3">
+<div class="panel"><h2 style="justify-content:space-between">Quem veio hoje <span class="st">Presença ${(tp/7).toFixed(1).replace('.',',')}%</span></h2><div class="fun">${fun.map(([n,v,c])=>`<div><span class="bar" style="height:${Math.max(14,v/700*100)}%;background:${c}">${v}</span><small>${n}</small></div>`).join('')}</div></div>
+<div class="panel"><h2>Próximos avisos</h2><div class="sched">${[['16:30',esc(JOAO.nome),'Limite de jornada',heJ?'Autorizado':'WhatsApp'],['16:50','Equipe Armação','Lembrete de saída','Agendado'],['17:00','Todos os supervisores','Fechamento do dia','Agendado']].map(([t,n,s,st],i)=>`<div><time>${t}</time><span><b>${n}</b><br><span class="sample">${s}</span></span><span class="st ${i===0?'on':''}">${st}</span></div>`).join('')}</div></div>
+<div class="panel ai"><h2>✦ Dica da IA</h2><p>A equipe <b>${topEq[0]}</b> concentra ${topEq[1]} das ${open} pendências abertas, a maioria batida faltando na saída. Sugestão: mandar um lembrete extra às 16h50 para os supervisores dessa equipe.</p></div>
+</div>
+<div class="grid2" style="margin-bottom:14px"><div class="panel"><h2>Presença por equipe</h2>${presentes.map(p=>`<div class="rowb"><span>${p.eq}</span><div class="track"><i style="width:${(p.pres-p.atr)/p.tot*100}%;background:var(--blue)"></i><i style="width:${p.atr/p.tot*100}%;background:var(--amber)"></i><i style="width:${p.falt/p.tot*100}%;background:var(--coral)"></i></div><span class="num">${p.pres}/${p.tot}</span><span class="num" style="color:var(--coral)">${p.falt?'−'+p.falt:''}</span></div>`).join('')}<div class="legend"><span><i style="background:var(--blue)"></i>No horário</span><span><i style="background:var(--amber)"></i>Atrasado</span><span><i style="background:var(--coral)"></i>Faltou</span></div></div>
+<div class="panel"><h2>Os erros no ponto caem de 5,2% para ${String(TREND[29]).replace('.',',')}% em um mês</h2><div class="fig" id="trend"></div><div class="legend"><span>Porcentagem de batidas com erro em cada dia. A linha tracejada marca o dia em que os avisos no WhatsApp começaram.</span></div></div></div>
+<div class="panel"><h2 style="justify-content:space-between">Pendências <a href="#inc" class="sample">Ver todas</a></h2><div class="scroll"><table><thead><tr><th>Funcionário</th><th>Problema</th><th>Quando</th><th>Supervisor</th><th></th></tr></thead><tbody>${opn.slice(0,5).map(i=>`<tr class="click" data-ficha="${i.e.id}"><td>${avt(i.e,i.e.eq)}</td><td><span class="tag ${i.cls}">${i.tipo}</span></td><td style="white-space:nowrap">${i.dia} ${i.hora}</td><td>${esc(i.e.sup)}</td><td><button class="btn" data-res="${i.id}">Resolver</button></td></tr>`).join('')}</tbody></table></div></div>`};
+T.inc=()=>{const tipos=['Todos',...TIPOS.map(t=>t[0])];const rows=INC.filter(i=>!i.ok&&(filtro==='Todos'||i.tipo===filtro));
+const nAuto=INC.filter(i=>!i.ok&&AUTO(i.tipo)).length;
+return`<div class="hd"><div><h1>${INC.filter(i=>!i.ok).length} batidas com problema para resolver</h1><p class="sample" style="margin:0;max-width:75ch">O sistema confere todas as batidas e mostra o que está errado. Quando a batida ficou trocada ou repetida (o que acontece quando o tablet fica sem internet), ele já mostra como corrigir. O RH só confirma.</p></div><button class="btn p" data-act="sugall" ${nAuto?'':'disabled'}>✦ Aplicar ${nAuto} correções automáticas</button></div><div class="chips">${tipos.map(t=>`<button class="chip ${t===filtro?'on':''}" data-f="${t}">${t}</button>`).join('')}</div>
+<div class="scroll"><table><thead><tr><th>Funcionário</th><th>Problema</th><th>Quando</th><th>Sugestão do sistema</th><th>Supervisor</th><th></th></tr></thead><tbody>${rows.map(i=>`<tr class="click" data-ficha="${i.e.id}"><td>${avt(i.e,i.e.eq+' · Mat. '+i.e.id)}</td><td><span class="tag ${i.cls}">${i.tipo}</span></td><td style="white-space:nowrap">${i.dia} ${i.hora}</td><td><span class="sug ${AUTO(i.tipo)?'auto':''}">${AUTO(i.tipo)?'✦ ':''}${SUG[i.tipo]}</span></td><td>${esc(i.e.sup)}</td><td>${AUTO(i.tipo)?`<button class="btn p" data-act="sug" data-i="${i.id}">Aplicar</button>`:`<button class="btn" data-res="${i.id}">Resolver</button>`}</td></tr>`).join('')||'<tr><td colspan="6">Nada pendente neste filtro.</td></tr>'}</tbody></table></div>`};
+T.ref=()=>{const pct=v=>(v-600)/240*100;const fora=REF.length,reg=REF.filter(r=>r.reg).length;
+return`<div class="hd"><div><h1>Almoço: ${fora} pessoas foram comer fora do horário hoje</h1><p class="sample" style="margin:0;max-width:75ch">Um tablet na porta do refeitório reconhece o rosto de quem entra. O sistema compara esse horário com o ponto. Assim aparece quem sobe para almoçar antes da hora e só bate o ponto depois de comer.</p></div></div>
+<div class="kpis"><div class="kpi"><span>Entradas no refeitório</span><b>655</b><i>hoje, até 13h30</i></div><div class="kpi"><span>Fora do horário da equipe</span><b>${fora}</b><i class="dn">almoçaram antes de bater a saída</i></div><div class="kpi"><span>Tempo real de almoço deles</span><b>${hm(Math.round(REF.reduce((a,r)=>a+r.real,0)/fora))}</b><i class="dn">o certo é 1h00</i></div><div class="kpi"><span>Horas a mais por mês</span><b>≈ ${extraH} h</b><i>se continuar assim</i></div></div>
+<div class="two"><div class="panel"><h2>Horário de almoço de cada equipe</h2>${EQ.map(eq=>{const w=WIN[eq];return`<div class="tlr"><span>${eq}</span><div class="tl"><span class="w" style="left:${pct(w[0])}%;width:${60/240*100}%"></span>${REF.filter(r=>r.e.eq===eq).map(r=>`<span class="x" style="left:${pct(r.ent)}%" title="${esc(r.e.nome)} ${hh(r.ent)}"></span>`).join('')}</div></div>`}).join('')}<div class="axis">${['10:00','10:30','11:00','11:30','12:00','12:30','13:00','13:30','14:00'].map(t=>`<span>${t}</span>`).join('')}</div><div class="legend"><span><i style="background:var(--blueT);border:1px solid var(--blue)"></i>Horário de almoço da equipe</span><span><i style="background:var(--coral);border-radius:50%"></i>Pessoa que entrou no refeitório fora do horário</span></div></div>
+<div class="panel"><h2>Como o sistema pega o almoço fora da hora</h2><div class="list"><div><span class="num-c">1</span><span><b>11:05</b> entra no refeitório (rosto reconhecido na porta)</span></div><div><span class="num-c">2</span><span><b>11:40</b> volta e bate a saída para o almoço</span></div><div><span class="num-c">3</span><span><b>12:41</b> bate a volta. No ponto parece 1 hora de almoço, mas foram 1h36</span></div><div><span class="num-c">4</span><span>O supervisor recebe o aviso na hora, e o caso fica anotado na ficha do funcionário</span></div></div></div></div>
+<div class="panel" style="margin-top:14px"><h2 style="justify-content:space-between">Ocorrências de hoje <span class="st">${reg} de ${fora} registradas</span></h2><div class="scroll"><table><thead><tr><th>Funcionário</th><th>Horário da equipe</th><th>Entrou no refeitório</th><th>Bateu a saída</th><th>Bateu a volta</th><th>Almoço real</th><th></th></tr></thead><tbody>${REF.slice(0,10).map((r,i)=>`<tr><td>${avt(r.e,r.e.eq)}</td><td style="white-space:nowrap">${hh(WIN[r.e.eq][0])}–${hh(WIN[r.e.eq][1])}</td><td><span class="tag t-c">${hh(r.ent)}</span></td><td>${hh(r.ps)}</td><td>${hh(r.volta)}</td><td class="num"><b>${hm(r.real)}</b></td><td>${r.reg?'<span class="tag t-g">Registrada</span>':`<button class="btn" data-act="ocreg" data-i="${i}">Registrar ocorrência</button>`}</td></tr>`).join('')}</tbody></table></div><p class="sample" style="margin:10px 0 0">Mostrando 10 de ${fora}.</p></div>`};
+T.esc=()=>{const env=ESC.filter(s=>s.st==='Enviada').length;
+return`<div class="hd"><div><h1>${env} de 20 escalas da semana recebidas</h1><p class="sample" style="margin:0;max-width:75ch">Toda quinta às 16h, o sistema pede pelo WhatsApp a escala da semana seguinte a cada encarregado. Quem não manda recebe uma nova cobrança na sexta às 8h, e o atraso conta no ranking dos supervisores.</p></div></div>
+<div class="two"><div class="panel"><div class="scroll"><table><thead><tr><th>Supervisor</th><th>Equipe</th><th>Escala da semana</th><th>Última cobrança</th><th></th></tr></thead><tbody>${ESC.map((s,i)=>`<tr><td><span class="pp"><span class="ava" style="background:${AC[i%4][0]};color:${AC[i%4][1]}">${esc(ini(s.nome))}</span><b>${esc(s.nome)}</b></span></td><td>${s.eq}</td><td>${s.st==='Enviada'?`<span class="tag t-g">Enviada ${s.quando}</span>`:s.st==='Pendente'?'<span class="tag t-a">Pendente</span>':'<span class="tag t-c">Atrasada 2 dias</span>'}</td><td>${s.cob}</td><td>${s.st==='Enviada'?'':s.cob==='Agora'?'<span class="tag t-b">Cobrado</span>':`<button class="btn" data-act="cobrar" data-i="${i}">Cobrar agora</button>`}</td></tr>`).join('')}</tbody></table></div></div>
+<div class="phone" style="height:520px"><div class="bar"><div class="av">PS</div><div><b>Ponto Sucuriú</b><small>${esc(ESC[3].nome)}</small></div></div><div class="msgs"><div class="m">Boa tarde! Mande a escala da Alvenaria para a semana de 14/12: quem trabalha em cada dia e quem fica no sábado. Pode ser foto da lista.<time>qui 16:00</time></div><div class="m">Ainda não recebi a escala da semana de 14/12. Sem ela, as horas extras de sábado vão aparecer como não autorizadas.<time>sex 08:00</time></div><div class="m out">Vou mandar agora<time>sex 08:12</time></div></div></div></div>`};
+T.oc=()=>{const o=advSel>=0?OCC[advSel]:null;const bySup={};OCC.forEach(x=>bySup[x.e.sup]=(bySup[x.e.sup]||0)+x.tot);
+return`<div class="hd"><div><h1>Quem mais descumpre o horário, e quem é o supervisor</h1><p class="sample" style="margin:0;max-width:75ch">A lei não deixa travar o ponto. Por isso o controle é feito depois: cada problema fica anotado na ficha do funcionário. Quando ele chega a 3 no mês, o sistema já prepara a advertência para o RH conferir.</p></div></div>
+<div class="two"><div class="panel"><h2>Funcionários com mais problemas no mês</h2><div class="scroll"><table><thead><tr><th>#</th><th>Funcionário</th><th>Passou do horário</th><th>Almoço</th><th>Não bateu</th><th>Total</th><th></th></tr></thead><tbody>${OCC.map((x,i)=>`<tr><td><b>${i+1}</b></td><td>${avt(x.e,'Sup. '+x.e.sup)}</td><td class="num">${x.je}</td><td class="num">${x.al}</td><td class="num">${x.bf}</td><td class="num"><b>${x.tot}</b></td><td>${x.tot>=3?`<button class="btn ${i===advSel?'p':''}" data-act="adv" data-i="${i}">Advertência</button>`:''}</td></tr>`).join('')}</tbody></table></div></div>
+<div>${o?`<div class="doc"><h3>ADVERTÊNCIA POR ESCRITO</h3><p>À(o) Sr(a). <b>${esc(o.e.nome)}</b>, matrícula ${o.e.id}, ${o.e.fn}, equipe ${o.e.eq}.</p><p>Registramos no mês de dezembro ${o.tot} ocorrências de descumprimento das regras de jornada: ${o.je} por jornada acima do limite sem autorização, ${o.al} por intervalo de almoço fora do horário e ${o.bf} por batida de ponto não registrada.</p><p>Pedimos que siga os horários da sua escala e registre todas as batidas. A repetição poderá levar a outras medidas previstas na CLT.</p><p class="sample">Inocência/MS, 10 de dezembro de 2026 · Vila Coplan</p><p class="sample" style="border-top:1px solid var(--line);padding-top:8px">Modelo gerado pelo sistema para revisão do RH e do jurídico antes de emitir.</p><button class="btn p" data-act="advenv">Enviar para assinatura no app</button></div>`:`<div class="panel"><h2>Problemas por supervisor</h2>${Object.entries(bySup).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([s,n])=>`<div class="rowb" style="grid-template-columns:minmax(0,10em) minmax(0,1fr) 2.4em"><span>${esc(s)}</span><div class="track"><i style="width:${n/Object.values(bySup).reduce((a,b)=>Math.max(a,b))*100}%;background:var(--coral)"></i></div><span class="num">${n}</span></div>`).join('')}<p class="sample">Clique em "Advertência" para ver o documento já pronto.</p></div>`}</div></div>`};
+T.dir=()=>{const per={};EQ.forEach(eq=>per[eq]=0);INC.forEach(i=>per[i.e.eq]++);REF.forEach(r=>per[r.e.eq]++);const tot=EQ.map(eq=>[eq,Math.round(per[eq]/presentes.find(p=>p.eq===eq).tot*1000)/10]).sort((a,b)=>b[1]-a[1]);
+return`<div class="hd"><div><span class="sample">Relatório semanal · 01 a 07 de dezembro · enviado toda segunda às 8h</span><h1 style="margin-top:4px">O almoço é onde a obra mais perde: cerca de ${extraH} horas por mês</h1></div><button class="btn" data-act="pdf">Baixar PDF</button></div>
+<div class="kpis"><div class="kpi"><span>Presença média</span><b>96,4%</b><i class="up">↑ 0,8 ponto</i></div><div class="kpi"><span>Hora extra sem autorização</span><b>12</b><i class="dn">a meta é zero</i></div><div class="kpi"><span>Almoço fora do horário</span><b>${REF.length}/dia</b><i class="dn">média da semana</i></div><div class="kpi"><span>Escalas recebidas</span><b>${ESC.filter(s=>s.st==='Enviada').length}/20</b><i>supervisores</i></div></div>
+<div class="grid2"><div class="panel"><h2>Problemas a cada 100 funcionários, por equipe</h2>${tot.map(([eq,v],i)=>`<div class="rowb" style="grid-template-columns:8.5em minmax(0,1fr) 3em"><span>${eq}</span><div class="track"><i style="width:${v/tot[0][1]*100}%;background:${i<2?'var(--coral)':'var(--blue)'}"></i></div><span class="num">${String(v).replace('.',',')}</span></div>`).join('')}</div>
+<div class="panel"><h2>Recomendações da semana</h2><div class="list"><div><span class="num-c">1</span><span>Reforçar a supervisão em <b>${tot[0][0]}</b> e <b>${tot[1][0]}</b>, as equipes com mais problemas.</span></div><div><span class="num-c">2</span><span>Manter um horário de almoço para cada equipe e colocar o tablet que reconhece o rosto na porta do refeitório.</span></div><div><span class="num-c">3</span><span>Conversar com os ${ESC.filter(s=>s.st!=='Enviada').length} encarregados que não mandaram a escala: sem ela, o sábado vira hora extra não autorizada.</span></div></div></div></div>`};
+T.log=()=>`<div class="hd"><div><h1>Logística do ponto na obra</h1><p class="sample" style="margin:0;max-width:75ch">O que muda no canteiro para o ponto funcionar numa obra aberta, com 620 casas e mais de 700 pessoas, onde a digital falha por causa do cimento.</p></div></div>
+<div class="panel" style="padding:10px"><svg class="map" viewBox="0 0 720 340" role="img" aria-label="Mapa esquemático do canteiro com totens, refeitório e códigos QR">
+<rect x="0" y="0" width="720" height="340" rx="14" fill="var(--greenT)"/>
+<path d="M0 170H720M200 0V340" stroke="var(--card)" stroke-width="18"/>
+${Array.from({length:40},(_,i)=>{const c=i%10,r=Math.floor(i/10);return`<rect x="${232+c*46}" y="${[30,66,190,226][r]}" width="36" height="24" rx="4" fill="var(--card)" stroke="var(--line)"/>`}).join('')}
+<text x="462" y="22" text-anchor="middle" style="font:600 13px 'Work Sans';fill:var(--ink)">620 casas em construção</text>
+<rect x="30" y="196" width="140" height="80" rx="10" fill="var(--amberT)" stroke="var(--amber)"/><text x="100" y="242" text-anchor="middle" style="font:600 14px 'Work Sans';fill:var(--ink)">Refeitório</text>
+<rect x="30" y="40" width="140" height="70" rx="10" fill="var(--card)" stroke="var(--line)"/><text x="100" y="80" text-anchor="middle" style="font:600 13px 'Work Sans';fill:var(--ink)">Escritório / RH</text>
+<circle cx="24" cy="170" r="13" fill="var(--blue)"/><text x="24" y="175" text-anchor="middle" style="font:700 12px Montserrat;fill:#fff">T</text><text x="10" y="146" style="font:600 12px 'Work Sans';fill:var(--ink)">Portaria 1</text>
+<circle cx="696" cy="170" r="13" fill="var(--blue)"/><text x="696" y="175" text-anchor="middle" style="font:700 12px Montserrat;fill:#fff">T</text><text x="710" y="146" text-anchor="end" style="font:600 12px 'Work Sans';fill:var(--ink)">Portaria 2</text>
+<circle cx="170" cy="236" r="13" fill="var(--coral)"/><text x="170" y="241" text-anchor="middle" style="font:700 12px Montserrat;fill:#fff">F</text>
+${[[300,122,'A'],[530,122,'B'],[300,282,'C'],[530,282,'D']].map(([x,y,l])=>`<rect x="${x-10}" y="${y-10}" width="20" height="20" rx="4" fill="var(--amber)"/><text x="${x}" y="${y+4}" text-anchor="middle" style="font:700 11px Montserrat;fill:#fff">${l}</text>`).join('')}
+</svg><div class="legend" style="padding:4px 8px 6px"><span><i style="background:var(--blue);border-radius:50%"></i>Totem que reconhece o rosto</span><span><i style="background:var(--coral);border-radius:50%"></i>Tablet na porta do refeitório</span><span><i style="background:var(--amber)"></i>Código QR em cada frente (A a D)</span><span>Desenho ilustrativo, fora de escala</span></div></div>
+<div class="cards4" style="margin-top:14px">${[['Totens nas portarias','O totem reconhece o rosto, então não depende da digital, que falha com o cimento. Com um totem em cada portaria, quem não tem celular bate a entrada e a saída ali.'],['Tablet na porta do refeitório','Anota quem entra para almoçar e compara com o ponto. Com catraca, ela só abre quando reconhece o rosto. Sem catraca, o registro já mostra quem subiu antes da hora.'],['Código QR em cada frente','Quem trabalha longe da portaria bate o ponto pelo celular, lendo o código da frente. O app só aceita a batida se a pessoa estiver dentro da obra. Assim, ninguém bate o ponto de casa ou do alojamento.'],['Almoço por turnos e avisos em áudio','Cada equipe almoça num horário de 1 hora, entre 11h e 13h30. Isso diminui a fila e deixa claro quem está fora da hora. Para quem tem dificuldade com o celular, mensagens de voz curtas no WhatsApp e uma pessoa de referência em cada equipe nas duas primeiras semanas.']].map(([t,d],i)=>`<div class="panel"><h2><span class="num-c">${i+1}</span>${t}</h2><p style="margin:0;font-size:14px">${d}</p></div>`).join('')}</div>
+<div class="panel" style="margin-top:14px;background:var(--amberT);border-color:transparent"><h2>Pontos de atenção</h2><p style="margin:0;font-size:14px">A catraca, os totens e os tablets são comprados de um fornecedor de equipamentos. A nossa parte é ligar esses aparelhos ao sistema. A foto do rosto é um dado pessoal protegido pela LGPD, a lei de proteção de dados: antes de ligar o reconhecimento, a obra precisa avisar os funcionários por escrito.</p></div>`;
+T.fila=()=>`<h1>Fila de correções</h1><p class="sample">Pedidos de ajuste feitos pelos funcionários e supervisores. Marque e aprove vários de uma vez.</p>
+<div class="sel"><button class="btn" id="selall">Marcar todos</button><button class="btn p" id="aprov" ${FILA.some(f=>f.sel)?'':'disabled'}>Aprovar ${FILA.filter(f=>f.sel).length||''} selecionados</button><button class="btn" id="recus" ${FILA.some(f=>f.sel)?'':'disabled'}>Recusar</button></div>
+<div class="scroll"><table><thead><tr><th></th><th>Funcionário</th><th>Pedido</th><th>Horário pedido</th><th>Supervisor</th></tr></thead><tbody>${FILA.map(f=>`<tr><td><input type="checkbox" id="f${f.id}" data-sel="${f.id}" ${f.sel?'checked':''} style="width:20px;height:20px"></td><td><label for="f${f.id}">${avt(f.e,f.e.eq)}</label></td><td>${f.mot}</td><td>${f.pedido}</td><td>${esc(f.e.sup)}</td></tr>`).join('')||'<tr><td colspan="5">Fila zerada. Bom trabalho!</td></tr>'}</tbody></table></div>`;
+T.ficha=()=>{const e=ficha;let s=e.id;const r=()=>(s=s*16807%2147483647)/2147483647;const dias=['Seg 07/12','Ter 08/12','Qua 09/12','Qui 10/12'];const rows=dias.map((dd,i)=>{const a=420+Math.floor(r()*12),b=720+Math.floor(r()*10),c=b+60+Math.floor(r()*6),f=1020+Math.floor(r()*(e===JOAO&&i===3?70:20));const miss=e!==JOAO&&i===2&&r()<.6;const tot=(f-a-(c-b))/60;return`<tr><td>${dd}</td><td>${hh(a)}</td><td>${hh(b)}</td><td>${hh(c)}</td><td>${miss?'<span class="tag t-c">faltando</span>':hh(f)}</td><td class="num">${miss?'—':tot.toFixed(1).replace('.',',')+' h'}</td></tr>`}).join('');
+return`<div class="sel"><select id="pick">${[JOAO,...INC.map(i=>i.e),...FILA.map(f=>f.e)].filter((v,i,a)=>a.indexOf(v)===i).map(x=>`<option value="${x.id}" ${x===e?'selected':''}>${esc(x.nome)}</option>`).join('')}</select></div>
+<h1>${esc(e.nome)}</h1><p class="sample">Matrícula ${e.id} · ${e.fn} · Equipe ${e.eq} · Supervisor ${esc(e.sup)}</p>
+<div class="kpis"><div class="kpi"><span>Banco de horas</span><b>${e.he>5?'+':''}${e.he.toLocaleString('pt-BR')} h</b></div><div class="kpi"><span>Faltas no mês</span><b>${e===JOAO?0:Math.floor(e.he/5)}</b></div><div class="kpi"><span>Batidas no app</span><b>98%</b><i class="up">com foto e localização</i></div></div>
+<div class="panel"><h2>Espelho da semana</h2><div class="scroll"><table><thead><tr><th>Dia</th><th>Entrada</th><th>Almoço</th><th>Volta</th><th>Saída</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table></div></div>`};
+T.wa=()=>`<h1>Supervisor e funcionário resolvem pelo WhatsApp</h1><p style="margin:4px 0 0;max-width:80ch">Sem abrir sistema. O supervisor recebe avisos quando o turno começa, meia hora antes de alguém passar do horário e quando alguém da equipe almoça fora da hora. Para liberar uma hora extra, ele só responde a mensagem. O funcionário que esqueceu de bater o ponto é avisado no mesmo dia, antes de aquilo virar falta.</p><p class="sample">Aperte <b>Simular dia</b> no topo para ver a sequência, ou escreva em qualquer um dos celulares.</p>
+<div class="phones" style="margin-top:8px"><div><p class="capt">Supervisor · ${esc(JSUP)}</p><div class="phone"><div class="bar"><div class="av">PS</div><div><b>Ponto Sucuriú</b><small>Concretagem</small></div></div><div class="msgs" id="msgs">${WA.map(([w,t,h])=>`<div class="m ${w}">${esc(t)}<time>${h}</time></div>`).join('')}</div><form class="compose" id="waf"><input id="wain" placeholder="Ex.: Libera o João mais 1 hora" autocomplete="off"><button class="btn p" style="border-radius:20px">➤</button></form></div></div>
+<div><p class="capt">Funcionário · ${esc(WES.nome)}</p><div class="phone"><div class="bar"><div class="av" style="background:var(--amber)">PS</div><div><b>Ponto Sucuriú</b><small>Aviso de batida</small></div></div><div class="msgs" id="msgs2">${WA2.map(([w,t,h])=>`<div class="m ${w}">${esc(t)}<time>${h}</time></div>`).join('')}</div><form class="compose" id="waf2"><input id="wain2" placeholder="Ex.: SAÍ 17:05" autocomplete="off"><button class="btn p" style="border-radius:20px">➤</button></form></div></div></div>`;
+T.he=()=>`<h1>${HE.length} horas extras autorizadas hoje</h1><p class="sample">Cada hora extra mostra quem autorizou, o motivo e um número de registro. Hora extra sem autorização aparece como problema no ponto.</p><div class="scroll"><table><thead><tr><th>Protocolo</th><th>Funcionário</th><th>Horas</th><th>Motivo</th><th>Autorizado por</th><th>Hora</th></tr></thead><tbody>${HE.slice().reverse().map(h=>`<tr><td><span class="tag t-g">${h.proto}</span></td><td>${avt(h.e,h.e.eq)}</td><td class="num">+${String(h.h).replace('.',',')} h</td><td>${esc(h.mot)}</td><td>${esc(h.por)}<br><span class="sample">via WhatsApp</span></td><td>${h.hora}</td></tr>`).join('')}</tbody></table></div>`;
+T.rank=()=>{const rk=SUP.map((s,i)=>({...s,pct:Math.round(70+R()*30),med:Math.round(2+R()*20)})).sort((a,b)=>b.pct-a.pct);
+return`<h1>Ranking dos supervisores na semana</h1><p class="sample">% das pendências da equipe resolvidas no mesmo dia e tempo médio de resposta ao assistente.</p><div class="panel">${rk.map((s,i)=>`<div class="rowb" style="grid-template-columns:1.6em minmax(0,11em) minmax(0,1fr) 3.4em 4.6em"><b>${i+1}</b><span>${esc(s.nome)}<br><span class="sample">${s.eq}</span></span><div class="track"><i style="width:${s.pct}%;background:${i<3?'var(--green)':i>16?'var(--coral)':'var(--blue)'}"></i></div><span class="num"><b>${s.pct}%</b></span><span class="num sample">${s.med} min</span></div>`).join('')}</div>`};
+const QS={'Quem mais fez hora extra no mês?':()=>{const t=EMP.slice().sort((a,b)=>b.he-a.he).slice(0,5);return'Os cinco com mais horas extras no mês:<br>'+t.map((e,i)=>`${i+1}. ${esc(e.nome)} (${e.eq}): ${e.he.toLocaleString('pt-BR')} h`).join('<br>')},
+'Quantos faltaram hoje na Armação?':()=>{const p=presentes.find(x=>x.eq==='Armação');return`Faltaram <b>${p.falt}</b> dos ${p.tot} da Armação hoje, e ${p.atr} chegaram atrasados. A média da obra é ${(presentes.reduce((a,b)=>a+b.falt,0)/7).toFixed(1)}% de faltas.`},
+'Qual equipe tem mais problemas no ponto?':()=>{const c={};INC.filter(i=>!i.ok).forEach(i=>c[i.e.eq]=(c[i.e.eq]||0)+1);const s=Object.entries(c).sort((a,b)=>b[1]-a[1]);return s.length?`<b>${s[0][0]}</b>, com ${s[0][1]} pendências abertas. Depois vêm ${s.slice(1,3).map(x=>x[0]+' ('+x[1]+')').join(' e ')}.`:'Nenhuma inconsistência aberta.'},
+'Quanto custou a hora extra desta semana?':()=>`Cerca de <b>R$ ${(HE.reduce((a,b)=>a+b.h,0)*5*22.5).toLocaleString('pt-BR',{maximumFractionDigits:0})}</b>, considerando valor médio de R$ 22,50 por hora extra (valor fictício).`};
+let ans='';
+T.ask=()=>`<h1>Pergunte ao sistema</h1><p class="sample">O RH pergunta em português e recebe a resposta com os números da obra.</p><div class="chips">${Object.keys(QS).map(q=>`<button class="chip" data-q="${q}">${q}</button>`).join('')}</div><form class="ask" id="askf"><input id="askin" placeholder="Escreva sua pergunta" autocomplete="off"><button class="btn p">Perguntar</button></form>${ans?`<div class="answer">${ans}</div>`:''}`;
+T.aud=()=>`<h1>Auditoria</h1><p class="sample">Tudo o que muda no ponto fica registrado: quem, quando e o quê. Ninguém apaga uma batida.</p><div class="panel list">${LOG.map(l=>`<div><b style="min-width:3.2em">${l[0]}</b><div style="flex:1"><b>${esc(l[1])}</b><br>${esc(l[2])}</div></div>`).join('')}</div>`;
+T.res=()=>`<h1>Novembro: 1.140 horas a menos de correção manual</h1><p class="sample">Simulação de um mês com o sistema ligado, a partir dos números da obra.</p><div class="kpis"><div class="kpi"><span>Batidas com erro</span><b>−77%</b><i class="up">5,2% → ${String(TREND[29]).replace('.',',')}% das batidas</i></div><div class="kpi"><span>Tempo para fechar a folha</span><b>2 dias</b><i class="up">antes: 6 dias</i></div><div class="kpi"><span>Hora extra sem autorização</span><b>0</b><i class="up">antes: 38 no mês</i></div><div class="kpi"><span>Supervisores respondendo</span><b>19/20</b><i>pelo WhatsApp</i></div></div><div class="panel"><h2>% das batidas com problema, dia a dia</h2><div class="fig" id="trend"></div></div>`;
+let punch=0;const PN=['Entrada','Saída almoço','Volta almoço','Saída'];
+const PT=['07:02','12:01','13:03','17:01'];
+const TB=[['Início','<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1H4a1 1 0 01-1-1z"/>'],['Histórico','<path d="M4 6h16M4 12h16M4 18h10"/>'],null,['Avisos','<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/>'],['Perfil','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>']];
+const tabs=o=>`<div class="tabs">${TB.map((t,i)=>t?`<span class="${i===o?'on':''}"><svg viewBox="0 0 24 24">${t[1]}</svg>${t[0]}</span>`:`<span><button class="fab" data-act="punch" aria-label="Bater ponto"><svg viewBox="0 0 24 24" style="width:24px;height:24px;margin:0;stroke:#fff"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></button></span>`).join('')}</div>`;
+const sbar=dark=>`<div class="sb" style="color:${dark?'var(--ink)':'#fff'};background:${dark?'var(--card)':'#1c6aa6'}"><span>${hh(clockMin)}</span><span>5G ▮▮▮</span></div>`;
+const PIN='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6 7-11a7 7 0 00-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+T.appf=()=>{const done=punch>3,C=2*Math.PI*84,agora=done?PT[3]:PT[punch];const nxt=done?'Dia completo':'Bater '+PN[punch].toLowerCase();
+const week=`<div class="week">${['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map((w,i)=>`<span class="${i===3?'on':''}"><b>${String(7+i).padStart(2,'0')}</b>${w}</span>`).join('')}</div>`;
+const s1=`<div class="ph">${sbar()}<div class="phh"><div style="display:flex;gap:10px;align-items:center;margin-top:12px"><span class="ava" style="background:#fff;color:var(--blue)">JP</span><div style="flex:1"><small>Bom dia,</small><b>${esc(JOAO.nome)}</b></div><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="1.8"><path d="M6 16v-5a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/></svg></div></div>
+<div class="sheet"><div class="banner"><div><b>Bora trabalhar!</b>Bom dia de obra, João.<br><button class="minibtn" data-act="punch" ${done?'disabled':''}>${nxt}</button></div><svg width="70" height="58" viewBox="0 0 70 58" aria-hidden="true"><path d="M10 42a25 25 0 0150 0z" fill="#f0b44c"/><path d="M31 17h8v25h-8z" fill="#f7cf85"/><rect x="5" y="40" width="60" height="8" rx="4" fill="#d9962a"/></svg></div>
+<h3>Atalhos</h3><div class="cats">${[['Ponto','<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>','var(--blueT)','var(--blue)'],['Espelho','<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/>','var(--amberT)','#b07400'],['Ajuste','<path d="M4 20h4L19 9l-4-4L4 16z"/>','var(--coralT)','var(--coral)'],['Assinar','<path d="M3 17c3-4 5-4 6 0s3 2 5-1 4-3 7 0"/><path d="M3 21h18"/>','var(--greenT)','var(--green)']].map(([n,ic,bg,c])=>`<span><i style="background:${bg};color:${c}"><svg viewBox="0 0 24 24">${ic}</svg></i>${n}</span>`).join('')}</div>
+<div style="display:flex;justify-content:space-between;align-items:center"><h3>Atividade recente</h3><span style="font-size:12px;color:var(--blue)">Ver mais</span></div><div class="act">${punch?`<div><span class="sample">Hoje, ${PT[punch-1]}</span><br><b>${PN[punch-1]} registrada</b></div>`:''}<div><span class="sample">Ontem, 17:03</span><br><b>Saída registrada</b></div><div><span class="sample">08/12</span><br><b>Ajuste aprovado</b></div></div>
+</div>${tabs(0)}</div>`;
+const s2=`<div class="ph">${sbar()}<div class="phh"><div style="text-align:center;margin-top:10px"><b style="font:700 15px Montserrat,sans-serif">Presença</b><small>quinta-feira, 10 de dezembro</small></div>${week}</div>
+<div class="sheet"><h3 style="text-align:center">Ponto na obra</h3><button class="ring" id="punch" data-act="punch" ${done?'disabled':''} aria-label="${nxt}"><svg viewBox="0 0 196 196"><circle cx="98" cy="98" r="84" fill="none" stroke="var(--blueT)" stroke-width="14"/><circle cx="98" cy="98" r="84" fill="none" stroke="${done?'var(--green)':'var(--blue)'}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${Math.max(.001,punch/4*C)} ${C}" transform="rotate(-90 98 98)"/></svg><div><b>${agora}</b><small>${nxt.toUpperCase()}</small></div></button>
+<div class="loc">${PIN}Obra Sucuriú · dentro da área</div>
+<div class="st3"><span><b>${punch?PT[0]:'--:--'}</b>Entrada</span><span><b>${done?PT[3]:'--:--'}</b>Saída</span><span><b>${done?'8h59':punch?'em curso':'--:--'}</b>Trabalhado</span></div>
+<span class="sample" style="text-align:center;font-size:11px">Foto e localização em cada batida. Sem sinal, a batida fica guardada e sobe depois.</span></div>${tabs(-1)}</div>`;
+const H=[['09/12, quarta','07:01','17:03','9 h','t-g'],['08/12, terça','07:05','17:00','8 h 55','t-g'],['07/12, segunda','--','--','Falta abonada','t-a'],['05/12, sábado','07:00','11:02','4 h','t-g']];
+const s3=`<div class="ph">${sbar()}<div class="phh"><div style="text-align:center;margin-top:10px"><b style="font:700 15px Montserrat,sans-serif">Meu ponto</b><small>01 a 10 de dezembro</small></div></div>
+<div class="sheet"><div class="tiles"><div><b>07:03</b>Entrada média</div><div><b>17:01</b>Saída média</div><div><b>64:30</b>Horas no mês</div><div><b>8 dias</b>Presença</div></div>
+<h3>Histórico</h3>${(punch?[['Hoje, quinta',PT[0],done?PT[3]:'--',done?'8 h 59':'Em curso',done?'t-g':'t-b']]:[]).concat(H).map(([d0,a,b,s,c])=>`<div class="hist"><div class="r"><b>${d0}</b><span class="tag ${c}">${s}</span></div><div class="r" style="margin-top:6px"><span><small>Entrada</small>${a}</span><span style="text-align:right"><small>Saída</small>${b}</span></div></div>`).join('')}
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" style="font-size:12px">Pedir ajuste</button><button class="btn p" style="font-size:12px">Assinar espelho</button></div></div>${tabs(1)}</div>`;
+return`<h1>App do funcionário</h1><p style="margin:4px 0 0;max-width:70ch">O funcionário bate o ponto no próprio celular, acompanha as horas e pede ajuste sem passar pelo RH. Toque no anel ou no botão azul para bater o ponto.</p><div class="feat"><span class="tag t-b">Só aceita a batida dentro da obra</span><span class="tag t-b">Reconhecimento facial, sem digital</span><span class="tag t-b">Funciona sem internet</span><span class="tag t-g">Assinatura eletrônica do espelho</span></div><div class="phones">${s1}${s2}${s3}</div>`};
+let tot='';
+T.totem=()=>`<h1>Totem com reconhecimento facial</h1><p class="sample">Nas portarias e na porta do refeitório. Sem digital, que falha com o cimento: o funcionário só olha para a câmera. Se não reconhecer, digita a matrícula.</p><div class="tablet" style="max-width:780px"><div class="tot2"><div class="cam"><svg viewBox="0 0 200 260" width="70%" aria-hidden="true"><ellipse cx="100" cy="115" rx="62" ry="80" fill="none" stroke="${totMsg?'#1aa864':'#3098d8'}" stroke-width="3" stroke-dasharray="${totMsg?'0':'10 8'}"/><circle cx="100" cy="100" r="34" fill="#3a434d"/><path d="M40 260c8-50 32-72 60-72s52 22 60 72z" fill="#3a434d"/></svg>${totMsg?'':'<span class="scan"></span>'}</div>
+<div><div style="text-align:center"><div class="clock" style="font-size:30px">${hh(clockMin)}</div><p class="sample" style="margin:2px 0 10px">Portaria 1 · Obra Sucuriú</p>${totMsg?`<p style="font-size:16px;color:var(--green);font-weight:600;margin:0 0 10px">${totMsg}</p>`:'<p style="margin:0 0 10px;font-weight:600">Olhe para a câmera</p>'}<button class="btn p" data-act="face">Simular reconhecimento</button></div>
+<p class="sample" style="text-align:center;margin:16px 0 6px">Não reconheceu? Digite a matrícula</p><div class="disp" style="font-size:26px;min-height:40px">${tot||'&nbsp;'}</div><div class="keys" style="max-width:240px">${[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k=>`<button data-k="${k}" style="height:46px">${k}</button>`).join('')}</div><p id="totmsg" style="text-align:center;min-height:24px"></p></div></div></div>`;
+T.exp=()=>`<h1>Exportações</h1><p class="sample">Arquivos no formato que a lei e a folha pedem.</p><div class="panel list">${[['AFD','Arquivo Fonte de Dados (Portaria 671)'],['AEJ','Arquivo Eletrônico de Jornada'],['Folha','Horas, extras e faltas para a folha de pagamento'],['Espelhos','PDF dos espelhos assinados, por equipe']].map(([a,b])=>`<div><div style="flex:1"><b>${a}</b><br><span class="sample">${b}</span></div><button class="btn" data-exp="${a}">Gerar</button></div>`).join('')}</div>`;
+
+function drawTrend(){const s=document.getElementById('trend');if(!s)return;const W=s.clientWidth,H=s.clientHeight,m={l:34,r:12,t:12,b:26};const x=i=>m.l+i*(W-m.l-m.r)/29,y=v=>m.t+(1-v/7)*(H-m.t-m.b);
+let g='';[0,2,4,6].forEach(v=>g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${v}%</text>`);
+const pts=TREND.map((v,i)=>[x(i),y(v)]);const area=`M${x(0)},${y(0)} `+pts.map(p=>'L'+p.join(',')).join(' ')+` L${x(29)},${y(0)}Z`;
+g+=`<path d="${area}" fill="var(--blue)" opacity=".14"/><path d="M${pts.map(p=>p.join(',')).join(' L')}" fill="none" stroke="var(--blue)" stroke-width="2.5"/><line x1="${x(11.5)}" x2="${x(11.5)}" y1="${m.t}" y2="${y(0)}" stroke="var(--coral)" stroke-dasharray="4 4"/><circle cx="${x(29)}" cy="${y(TREND[29])}" r="5" fill="var(--blue)"/>`;
+[0,9,19,29].forEach(i=>g+=`<text x="${x(i)}" y="${H-6}" text-anchor="${i===29?'end':i===0?'start':'middle'}">dia ${i+1}</text>`);
+s.innerHTML=`<svg>${g}</svg>`}
+const ro=new ResizeObserver(drawTrend);
+function render(){document.getElementById('view').innerHTML=T[cur]();const t=document.getElementById('trend');if(t){ro.disconnect();ro.observe(t)}document.querySelectorAll('.msgs').forEach(ms=>ms.scrollTop=ms.scrollHeight)}
+
+// ---------- interações ----------
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ficha],[data-res],[data-f],[data-sel],[data-q],[data-k],[data-exp],[data-act],#selall,#aprov,#recus,#punch');if(!b)return;
+const a=b.dataset.act;
+if(a==='sug'){const it=INC[b.dataset.i];it.ok=true;LOG.unshift([hh(clockMin),'Ana (RH)',`Aprovou correção automática: ${SUG[it.tipo].toLowerCase()} de ${it.e.nome}`]);nav();render();toast('Correção aplicada no Secullum e registrada na auditoria.');return}
+if(a==='sugall'){const l=INC.filter(i=>!i.ok&&AUTO(i.tipo));l.forEach(i=>i.ok=true);LOG.unshift([hh(clockMin),'Ana (RH)',`Aprovou ${l.length} correções automáticas de uma vez`]);nav();render();toast(`${l.length} correções automáticas aplicadas de uma vez.`);return}
+if(a==='cobrar'){const s=ESC[b.dataset.i];s.cob='Agora';nav();render();toast(`Cobrança enviada no WhatsApp de ${s.nome}.`);return}
+if(a==='adv'){advSel=+b.dataset.i;render();return}
+if(a==='advenv'){LOG.unshift([hh(clockMin),'Ana (RH)','Enviou advertência para assinatura: '+OCC[advSel].e.nome]);toast('Advertência enviada para assinatura no app do funcionário.');return}
+if(a==='ocreg'){const r=REF[b.dataset.i];r.reg=true;LOG.unshift([hh(clockMin),'Ana (RH)','Registrou ocorrência de almoço: '+r.e.nome]);render();toast('Ocorrência registrada no histórico do funcionário.');return}
+if(a==='face'){faceN++;const em=EMP[(faceN*37)%700];totMsg=`✓ ${esc(em.nome)}<br>${em.eq} · ponto registrado às ${hh(clockMin)}`;render();setTimeout(()=>{totMsg='';if(cur==='totem')render()},4000);return}
+if(a==='pdf'){toast('PDF do relatório gerado (demonstração).');return}
+if(b.dataset.res!==undefined){e.stopPropagation();INC[b.dataset.res].ok=true;LOG.unshift([hh(clockMin),'Ana (RH)','Resolveu: '+INC[b.dataset.res].tipo+' de '+INC[b.dataset.res].e.nome]);nav();render();toast('Inconsistência resolvida e registrada na auditoria.');return}
+if(b.dataset.ficha){ficha=EMP.find(x=>x.id==b.dataset.ficha);location.hash='ficha';if(cur==='ficha')render();return}
+if(b.dataset.f){filtro=b.dataset.f;render();return}
+if(b.dataset.sel!==undefined){const f=FILA.find(x=>x.id==b.dataset.sel);f.sel=b.checked;render();return}
+if(b.id==='selall'){const all=!FILA.every(f=>f.sel);FILA.forEach(f=>f.sel=all);render();return}
+if(b.id==='aprov'||b.id==='recus'){const n=FILA.filter(f=>f.sel).length;FILA=FILA.filter(f=>!f.sel);LOG.unshift([hh(clockMin),'Ana (RH)',(b.id==='aprov'?'Aprovou ':'Recusou ')+n+' correções em lote']);nav();render();toast(`${n} correções ${b.id==='aprov'?'aprovadas':'recusadas'}. Os funcionários são avisados no app.`);return}
+if(b.dataset.q){ans=QS[b.dataset.q]();render();return}
+if(b.dataset.k!==undefined){const k=b.dataset.k;if(k==='⌫')tot=tot.slice(0,-1);else if(k==='OK'){const em=EMP.find(x=>String(x.id)===tot);const msg=em?`✓ ${em.nome}, ponto registrado às ${hh(clockMin)}.`:'Matrícula não encontrada. Tente 10200.';tot='';render();document.getElementById('totmsg').textContent=msg;return}else if(tot.length<5)tot+=k;render();return}
+if(b.dataset.exp){b.textContent='✓ Gerado';b.disabled=true;toast(b.dataset.exp+' gerado com os dados de novembro (demonstração).');return}
+if(b.dataset.act==='punch'||b.id==='punch'){if(punch<4){punch++;render();toast(PN[punch-1]+' registrada às '+PT[punch-1]+', com foto e localização.')}}});
+document.addEventListener('change',e=>{if(e.target.id==='pick'){ficha=EMP.find(x=>x.id==e.target.value);render()}});
+document.addEventListener('submit',e=>{e.preventDefault();
+if(e.target.id==='srch'){const inp=document.getElementById('sq');const q=inp.value.trim().toLowerCase();if(!q)return;const em=EMP.find(x=>x.nome.toLowerCase().includes(q)||String(x.id)===q);if(em){ficha=em;inp.value='';location.hash='ficha';if(cur==='ficha')render()}else toast('Nenhum funcionário encontrado com esse nome.');return}
+if(e.target.id==='askf'){const q=document.getElementById('askin').value.toLowerCase();const k=Object.keys(QS).find(k=>k.toLowerCase().split(' ').filter(w=>w.length>4).some(w=>q.includes(w)));ans=k?QS[k]():'Na demonstração, experimente uma das perguntas acima. No sistema real, a IA responde sobre qualquer dado do ponto.';render()}
+if(e.target.id==='waf'){const t=document.getElementById('wain').value.trim();if(!t)return;WA.push(['out',t,hh(clockMin)]);const low=t.toLowerCase();
+const rep=/libera|autoriz/.test(low)?'Autorização registrada. Protocolo HE-'+(1040+HE.length)+'.':/falt/.test(low)?`Hoje faltaram ${presentes.find(p=>p.eq===JOAO.eq).falt} na Concretagem. Quer a lista?`:/aprova/.test(low)?'Correção aprovada e enviada para o RH.':'Entendi. Posso te mostrar faltas, atrasos e horas extras da sua equipe.';
+render();setTimeout(()=>{WA.push(['in',rep,hh(clockMin)]);if(cur==='wa')render()},900)}
+if(e.target.id==='waf2'){const t=document.getElementById('wain2').value.trim();if(!t)return;WA2.push(['out',t,hh(clockMin)]);const m=t.toLowerCase().match(/sa[ií]\s*(?:às\s*)?(\d{1,2})[:h](\d{2})/);
+const rep=m?`Certo! Pedido de ajuste da saída às ${m[1].padStart(2,'0')}:${m[2]} enviado ao RH. Seu dia não vai contar como falta.`:'Para informar a saída, responda assim: SAÍ 17:05. Se preferir, fale com seu encarregado.';
+if(m)FILA.push({id:900+FILA.length,e:WES,mot:`Saída informada pelo WhatsApp: ${m[1].padStart(2,'0')}:${m[2]}`,pedido:`${m[1].padStart(2,'0')}:${m[2]}`,sel:false});
+render();setTimeout(()=>{WA2.push(['in',rep,hh(clockMin)]);nav();if(cur==='wa')render()},900)}});
+
+// ---------- simular dia ----------
+const simBtn=document.getElementById('sim');
+const STEPS=[[420,()=>{WA.push(['in',`Turno iniciado. Concretagem: ${presentes[2].pres} de ${presentes[2].tot} presentes. Faltando: Gilmar Souza e Edson Dias. Atrasados: 3.`,'07:00'])}],
+[600,()=>{LOG.unshift(['10:00','Sistema','Lembrete enviado: 6 inconsistências de ontem sem resposta'])}],
+[665,()=>{WA.push(['in','Refeitório: 3 da Concretagem entraram às 11:05, antes da janela da equipe (11:30–12:30), sem bater a saída para o almoço: Cleiton Alves, Diego Lima e Paulo Nunes. Registrei como ocorrência.','11:05']);LOG.unshift(['11:05','Sistema','Alerta do refeitório enviado: 3 entradas fora da janela na Concretagem'])}],
+[990,()=>{WA.push(['in',`Atenção: ${JOAO.nome} chega ao limite da jornada às 17:00 (faltam 30 min). Precisa de hora extra?`,'16:30'])}],
+[994,()=>{WA.push(['out','Libera o João mais 1 hora, a concretagem atrasou','16:34'])}],
+[995,()=>{const p='HE-'+(1040+HE.length);HE.push({e:JOAO,h:1,mot:'Concretagem atrasou',por:JSUP,hora:'16:35',proto:p});WA.push(['in',`Autorização registrada: ${JOAO.nome}, +1 hora até 18:00. Motivo: concretagem atrasou. Protocolo ${p}.`,'16:35']);LOG.unshift(['16:35',JSUP,`Autorizou +1h para ${JOAO.nome} pelo WhatsApp (${p})`]);toast('Hora extra autorizada pelo WhatsApp e registrada no sistema.')}],
+[1035,()=>{WA2.push(['in','Oi, Wesley! Você bateu a entrada às 07:04, mas não encontramos a sua saída de hoje. Que horas você saiu? Responda, por exemplo: SAÍ 17:05','17:15'])}],
+[1037,()=>{WA2.push(['out','SAÍ 17:05','17:17'])}],
+[1038,()=>{WA2.push(['in','Certo! Pedido de ajuste da saída às 17:05 enviado ao RH. Seu dia não vai contar como falta.','17:18']);FILA.push({id:899,e:WES,mot:'Saída informada pelo WhatsApp: 17:05',pedido:'17:05',sel:false});LOG.unshift(['17:18','Sistema',`${WES.nome} informou a saída pelo WhatsApp; pedido na fila do RH`]);nav();toast('Batida faltando resolvida pelo próprio funcionário, antes de virar falta.')}]];
+simBtn.onclick=()=>{simBtn.disabled=true;location.hash='wa';let i=0;const tick=()=>{if(i>=STEPS.length){simBtn.disabled=false;simBtn.textContent='↺ Simular de novo';return}const [m,f]=STEPS[i++];clockMin=m;document.getElementById('clock').textContent=hh(m);f();if(['wa','he','aud','fila'].includes(cur))render();setTimeout(tick,1700)};setTimeout(tick,600)};
+
+go(location.hash.slice(1)||'painel');
+}
+</script>
+
+</html>
